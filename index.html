@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>coded — Alojamiento y Visualización HTML</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & BASE STYLES
+       ========================================================= */
+    :root {
+      --bg-base: #09090f;
+      --bg-surface: #12121d;
+      --bg-surface-elevated: #181828;
+      --bg-input: #0d0d16;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f5f5fa;
+      --text-muted: #9ca3af;
+      --accent-rose: #ff3366;
+      --accent-pink: #ec4899;
+      --accent-violet: #8b5cf6;
+      --accent-emerald: #10b981;
+      --accent-danger: #ef4444;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 16px 38px rgba(0, 0, 0, 0.45);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 51, 102, 0.15), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.15), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(236, 72, 153, 0.08), transparent 45%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =========================================================
+       HEADER & NAVIGATION
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 15, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 74px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255, 51, 102, 0.2), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(255, 51, 102, 0.38);
+      box-shadow: 0 0 24px rgba(255, 51, 102, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(90deg, #ffffff 10%, #ff7a9e 56%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-strong);
+    }
+
+    .nav-pill.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255, 51, 102, 0.24), rgba(139, 92, 246, 0.26));
+      border-color: rgba(255, 51, 102, 0.55);
+    }
+
+    .nav-pill-owner {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-rose), var(--accent-pink), var(--accent-violet));
+      border: none;
+      box-shadow: 0 6px 20px rgba(255, 51, 102, 0.28);
+    }
+
+    .nav-pill-owner:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       SURFACES, CHIPS, BUTTONS & FORM CONTROLS
+       ========================================================= */
+    .main-section {
+      min-height: calc(100vh - 136px);
+      padding: 26px 0 56px;
+    }
+
+    .surface {
+      background: rgba(18, 18, 29, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: #e5e7eb;
+    }
+
+    .chip-rose {
+      background: rgba(255, 51, 102, 0.15);
+      border-color: rgba(255, 51, 102, 0.38);
+      color: #ff9eb7;
+    }
+
+    .chip-violet {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.38);
+      color: #c4b5fd;
+    }
+
+    .chip-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: #6ee7b7;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-rose), var(--accent-pink), var(--accent-violet));
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(255, 51, 102, 0.25);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-subtle);
+      color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--border-strong);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: #6ee7b7;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.36);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+
+    .control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .control:focus {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 3px rgba(255, 51, 102, 0.16);
+    }
+
+    /* =========================================================
+       HOME / EXPLORAR & VISUALIZACIÓN SECTION
+       ========================================================= */
+    .hero-banner {
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: linear-gradient(135deg, rgba(255, 51, 102, 0.13), rgba(18, 18, 29, 0.92) 52%, rgba(139, 92, 246, 0.15));
+    }
+
+    @media (min-width: 820px) {
+      .hero-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .hero-heading {
+      font-size: clamp(1.42rem, 3vw, 2.02rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 8px 0 6px;
+    }
+
+    .hero-copy {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 640px;
+    }
+
+    .viz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .viz-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .viz-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-wrap input {
+      padding-left: 38px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.9rem;
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 20px;
+    }
+
+    .viz-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .viz-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 51, 102, 0.5);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Scaled live visual snapshot of how the uploaded HTML looks */
+    .viz-thumb-trigger {
+      position: relative;
+      width: 100%;
+      height: 206px;
+      background: #0a0a12;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: block;
+      text-align: left;
+    }
+
+    .viz-thumb-frame {
+      width: 250%;
+      height: 250%;
+      transform: scale(0.4);
+      transform-origin: top left;
+      border: 0;
+      pointer-events: none;
+      background: #ffffff;
+      display: block;
+    }
+
+    .viz-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(255, 51, 102, 0.12), rgba(139, 92, 246, 0.14));
+    }
+
+    .viz-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 9, 15, 0.92), rgba(9, 9, 15, 0.08) 58%, transparent);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px;
+      transition: background 0.2s ease;
+    }
+
+    .viz-thumb-trigger:hover .viz-thumb-overlay {
+      background: linear-gradient(to top, rgba(9, 9, 15, 0.95), rgba(255, 51, 102, 0.18) 68%, transparent);
+    }
+
+    .viz-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .viz-card-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #fff;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .viz-card-title:hover {
+      color: #ff8aa8;
+    }
+
+    .viz-card-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.4em;
+    }
+
+    .viz-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .viz-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 12px;
+      margin-top: auto;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .viz-main-go {
+      flex: 1;
+      min-width: 135px;
+    }
+
+    /* =========================================================
+       DEDICATED VIEWER & CODE STUDIO
+       ========================================================= */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 980px) {
+      .studio-grid {
+        grid-template-columns: 300px 1fr;
+        align-items: start;
+      }
+    }
+
+    .studio-sidebar {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .studio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .studio-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(13, 13, 22, 0.85);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.18s ease;
+    }
+
+    .studio-item:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .studio-item.active {
+      background: linear-gradient(135deg, rgba(255, 51, 102, 0.18), rgba(139, 92, 246, 0.2));
+      border-color: rgba(255, 51, 102, 0.55);
+    }
+
+    .studio-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .studio-toolbar {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .studio-toolbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-control button {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .seg-control button.active {
+      background: linear-gradient(135deg, var(--accent-rose), var(--accent-violet));
+      color: #fff;
+    }
+
+    .studio-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-stage {
+      padding: 16px;
+      background: #07070c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+    }
+
+    .preview-box {
+      width: 100%;
+      height: 540px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      transition: width 0.24s ease;
+    }
+
+    .preview-box.mobile {
+      width: 390px;
+      max-width: 100%;
+    }
+
+    .preview-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    .code-stage {
+      overflow: hidden;
+    }
+
+    .code-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .code-pre {
+      padding: 18px;
+      background: #07070c;
+      max-height: 540px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e5e7eb;
+      white-space: pre;
+    }
+
+    /* =========================================================
+       OWNER PANEL & GITHUB SETTINGS
+       ========================================================= */
+    .owner-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    @media (min-width: 960px) {
+      .owner-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .owner-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drop-area {
+      border: 2px dashed rgba(255, 51, 102, 0.44);
+      background: rgba(255, 51, 102, 0.05);
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .drop-area:hover, .drop-area.dragover {
+      border-color: var(--accent-rose);
+      background: rgba(255, 51, 102, 0.12);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .owner-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .owner-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .gh-help {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.82rem;
+      color: #d1d5db;
+    }
+
+    .gh-help ol {
+      padding-left: 18px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* =========================================================
+       MODAL & FULLSCREEN VIEWER
+       ========================================================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 5, 10, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .overlay-full {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: #06060b;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .overlay-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(18, 18, 29, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .overlay-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    /* =========================================================
+       TOASTS & FOOTER
+       ========================================================= */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast-item {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #181829;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    .toast-item.success { border-left: 4px solid var(--accent-emerald); }
+    .toast-item.error { border-left: 4px solid var(--accent-danger); }
+    .toast-item.info { border-left: 4px solid var(--accent-rose); }
+
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 18px 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== HEADER ==================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#explorar" class="brand" onclick="navigateTo('home', event)">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Custom SVG Logo: Heart with Romantic Gradient & Code Symbol </> -->
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="codedHeartGrad" x1="3" y1="4" x2="33" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff3366" />
+                <stop offset="55%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <path d="M18 31.8C17.4 31.8 16.8 31.6 16.3 31.2C10.5 26.6 4 20.6 4 13.4C4 8.4 7.9 4.5 12.7 4.5C15.2 4.5 17.5 5.6 18 7.3C18.5 5.6 20.8 4.5 23.3 4.5C28.1 4.5 32 8.4 32 13.4C32 20.6 25.5 26.6 19.7 31.2C19.2 31.6 18.6 31.8 18 31.8Z" fill="url(#codedHeartGrad)" />
+            <path d="M13.5 13.2L10.2 16.2L13.5 19.2M22.5 13.2L25.8 16.2L22.5 19.2M19.3 12.1L16.7 20.3" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">coded</div>
+          <div class="brand-sub">HTML sin límite &bull; GitHub Links</div>
+        </div>
+      </a>
+
+      <nav class="nav-group" aria-label="Navegación principal">
+        <button id="nav-home" type="button" class="nav-pill active" onclick="navigateTo('home')">
+          Explorar
+        </button>
+        <button id="nav-studio" type="button" class="nav-pill" onclick="navigateTo('studio')">
+          Estudio y Código
+        </button>
+        <button id="nav-owner" type="button" class="nav-pill nav-pill-owner" onclick="openOwnerAccess()">
+          <span>&hearts;</span>
+          <span id="owner-nav-label">Owner</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: START / EXPLORAR + VISUALIZACIÓN ==================== -->
+  <main id="view-home" class="main-section">
+    <div class="container">
+      <section class="surface hero-banner">
+        <div>
+          <span class="chip chip-rose">&hearts; Subida HTML ilimitada &bull; IndexedDB + GitHub</span>
+          <h1 class="hero-heading">Visualiza y abre tus archivos HTML al instante</h1>
+          <p class="hero-copy">
+            Cada archivo subido muestra su vista previa visual en inicio. Haz clic o toca sobre la tarjeta o su vista previa para ir directo a su enlace generado en GitHub.
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="openOwnerAccess()">
+            Subir HTML (Owner)
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="navigateTo('studio')">
+            Abrir Estudio
+          </button>
+        </div>
+      </section>
+
+      <section id="visualizacion-section" aria-labelledby="viz-heading">
+        <div class="viz-header">
+          <div>
+            <span class="chip chip-emerald">&#9889; Enlace directo a GitHub</span>
+            <h2 id="viz-heading" class="viz-title">Visualización</h2>
+            <p class="viz-sub">
+              Vista previa de tus HTML subidos: pulsa la vista previa o el título para abrir el enlace de GitHub.
+            </p>
+          </div>
+          <span id="viz-count-chip" class="chip chip-violet">0 archivos</span>
+        </div>
+
+        <div class="search-row">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input id="viz-search-input" type="search" class="control" placeholder="Buscar archivo HTML por nombre o descripción..." oninput="renderHomeVisualization()" />
+          </div>
+        </div>
+
+        <div id="viz-empty-state" class="surface hidden" style="padding:44px 22px; text-align:center;">
+          <h3 style="font-size:1.15rem; margin-bottom:8px;">Aún no hay archivos HTML para visualizar</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:18px;">
+            Entra al apartado <strong>Owner</strong> con tu contraseña para subir archivos HTML sin límite de peso y generar su enlace de GitHub.
+          </p>
+          <button type="button" class="btn btn-primary" onclick="openOwnerAccess()">Entrar como Owner</button>
+        </div>
+
+        <div id="viz-grid" class="viz-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: STUDIO (PREVIEW + SOURCE CODE) ==================== -->
+  <main id="view-studio" class="main-section hidden">
+    <div class="container">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
+        <div>
+          <span class="chip chip-violet">Inspector Interactivo</span>
+          <h2 style="font-size:1.6rem; font-weight:800; margin-top:6px;">Estudio de Vista Previa y Código HTML</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="navigateTo('home')">&larr; Volver a Visualización</button>
+          <button type="button" class="btn btn-primary" onclick="launchStudioFullscreen()">Pantalla Completa</button>
+        </div>
+      </div>
+
+      <div id="studio-empty" class="surface hidden" style="padding:44px 22px; text-align:center;">
+        <h3 style="font-size:1.15rem; margin-bottom:8px;">No hay archivos cargados en el estudio</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:18px;">
+          Sube un archivo <code>.html</code> desde el panel Owner para inspeccionarlo aquí.
+        </p>
+        <button type="button" class="btn btn-primary" onclick="openOwnerAccess()">Ir a Owner</button>
+      </div>
+
+      <div id="studio-workspace" class="studio-grid">
+        <aside class="surface studio-sidebar">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <strong style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.05em;">Archivos</strong>
+            <span id="studio-count" class="chip chip-rose">0</span>
+          </div>
+          <input id="studio-search" type="search" class="control" placeholder="Filtrar archivo..." oninput="renderStudioSidebar()" />
+          <div id="studio-file-list" class="studio-list"></div>
+        </aside>
+
+        <section class="studio-main">
+          <div class="surface studio-toolbar">
+            <div class="studio-toolbar-head">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <h3 id="studio-title" style="font-size:1.22rem; font-weight:800;">Archivo</h3>
+                  <span id="studio-badge" class="chip">HTML</span>
+                </div>
+                <p id="studio-desc" style="font-size:0.85rem; color:var(--text-muted);"></p>
+                <p id="studio-meta" style="font-size:0.75rem; font-family:var(--font-mono); color:var(--text-muted); margin-top:5px;"></p>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <div class="seg-control">
+                  <button id="tab-preview" type="button" class="active" onclick="switchStudioTab('preview')">Vista Previa</button>
+                  <button id="tab-code" type="button" onclick="switchStudioTab('code')">Código HTML</button>
+                </div>
+                <div id="viewport-seg" class="seg-control">
+                  <button id="vp-desktop" type="button" class="active" onclick="switchStudioViewport('desktop')">Escritorio</button>
+                  <button id="vp-mobile" type="button" onclick="switchStudioViewport('mobile')">Móvil</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-links">
+              <a id="studio-gh-open" href="#explorar" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm hidden">
+                Abrir Link de GitHub &#8599;
+              </a>
+              <button id="studio-copy-gh" type="button" class="btn btn-emerald btn-sm hidden">
+                Copiar Link GitHub
+              </button>
+              <button id="studio-copy-raw" type="button" class="btn btn-secondary btn-sm hidden">
+                Copiar Link Raw
+              </button>
+              <button id="studio-copy-share" type="button" class="btn btn-secondary btn-sm">
+                Copiar Enlace coded
+              </button>
+              <button id="studio-download" type="button" class="btn btn-secondary btn-sm">
+                Descargar .html
+              </button>
+            </div>
+          </div>
+
+          <div id="studio-preview-stage" class="surface preview-stage">
+            <div id="studio-preview-box" class="preview-box">
+              <iframe id="studio-iframe" title="Vista previa interactiva HTML" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"></iframe>
+            </div>
+          </div>
+
+          <div id="studio-code-stage" class="surface code-stage hidden">
+            <div class="code-topbar">
+              <span id="studio-code-name" style="font-family:var(--font-mono); font-size:0.8rem; color:#d1d5db;">archivo.html</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyStudioSource()">Copiar código</button>
+            </div>
+            <pre id="studio-code-pre" class="code-pre"></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 3: OWNER ADMIN PANEL ==================== -->
+  <main id="view-owner" class="main-section hidden">
+    <div class="container">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px;">
+        <div>
+          <span class="chip chip-emerald">&bull; Owner Autenticado</span>
+          <h2 style="font-size:1.6rem; font-weight:800; margin-top:6px;">Panel de Control Owner</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="navigateTo('home')">Ver Visualización</button>
+          <button type="button" class="btn btn-danger" onclick="logoutOwner()">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <div class="owner-grid">
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <form id="upload-html-form" class="surface owner-card" onsubmit="submitHtmlUpload(event)">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <h3 style="font-size:1.12rem; font-weight:700;">Subir Archivo HTML</h3>
+              <span class="chip chip-rose">Sin límite de peso</span>
+            </div>
+
+            <div id="drop-zone" class="drop-area" onclick="document.getElementById('file-picker').click()">
+              <input id="file-picker" type="file" accept=".html,.htm,text/html" class="hidden" onchange="onFileSelected(this.files)" />
+              <p style="font-weight:700; font-size:0.96rem; margin-bottom:4px;">Haz clic o arrastra tu archivo .html o .htm aquí</p>
+              <p id="picked-file-info" style="font-size:0.8rem; font-family:var(--font-mono); color:var(--text-muted);">
+                Almacenamiento local ilimitado en IndexedDB + publicación en GitHub
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="project-title">Título del proyecto</label>
+              <input id="project-title" type="text" class="control" placeholder="Ej. Mi Web Interactiva" required />
+            </div>
+
+            <div class="field">
+              <label for="project-desc">Descripción (opcional)</label>
+              <textarea id="project-desc" rows="2" class="control" placeholder="Descripción breve del archivo HTML..."></textarea>
+            </div>
+
+            <button id="publish-btn" type="submit" class="btn btn-primary" style="width:100%; padding:13px;">
+              Publicar Archivo HTML
+            </button>
+          </form>
+
+          <div class="surface owner-card">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <h3 style="font-size:1.08rem; font-weight:700;">Archivos Subidos</h3>
+              <span id="owner-count-chip" class="chip chip-violet">0 archivos</span>
+            </div>
+            <div id="owner-project-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="surface owner-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <h3 style="font-size:1.12rem; font-weight:700;">Conexión con GitHub</h3>
+            <span id="gh-badge" class="chip">Desconectado</span>
+          </div>
+
+          <p style="font-size:0.85rem; color:var(--text-muted);">
+            Conecta tu repositorio para subir automáticamente los archivos HTML y generar los enlaces de GitHub Pages, Raw y coded.
+          </p>
+
+          <form id="gh-config-form" style="display:flex; flex-direction:column; gap:12px;" onsubmit="saveGithubConfig(event)">
+            <div class="two-col">
+              <div class="field">
+                <label for="gh-user">Usuario de GitHub</label>
+                <input id="gh-user" type="text" class="control" placeholder="tu-usuario" />
+              </div>
+              <div class="field">
+                <label for="gh-repo">Repositorio</label>
+                <input id="gh-repo" type="text" class="control" placeholder="coded-archivos" />
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="gh-branch">Rama (Branch)</label>
+                <input id="gh-branch" type="text" class="control" value="main" placeholder="main" />
+              </div>
+              <div class="field">
+                <label for="gh-folder">Carpeta destino</label>
+                <input id="gh-folder" type="text" class="control" value="archivos" placeholder="archivos" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="gh-token">Fine-grained Personal Access Token</label>
+              <input id="gh-token" type="password" class="control" placeholder="github_pat_..." />
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="gh-verify-btn" type="submit" class="btn btn-primary" style="flex:1;">Guardar y Verificar Conexión</button>
+              <button type="button" class="btn btn-secondary" onclick="clearGithubConfig()">Desconectar</button>
+            </div>
+          </form>
+
+          <div class="gh-help">
+            <strong>Pasos rápidos en GitHub:</strong>
+            <ol>
+              <li>Ve a <strong>Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong>.</li>
+              <li>Selecciona tu repositorio exacto y activa el permiso <strong>Contents: Read and write</strong>.</li>
+              <li>En tu repositorio, activa <strong>Settings &rarr; Pages &rarr; Deploy from a branch (main)</strong> para usar enlaces públicos de GitHub Pages.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <strong>coded</strong> &hearts; &mdash; Almacenamiento HTML sin límite de peso y enlaces directos de GitHub
+    </div>
+  </footer>
+
+  <!-- ==================== OWNER PASSCODE MODAL ==================== -->
+  <div id="passcode-modal" class="modal-bg hidden" onclick="if(event.target===this) closePasscodeModal()">
+    <form class="surface modal-card" onsubmit="handlePasscodeSubmit(event)">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span class="chip chip-rose">Acceso Owner</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closePasscodeModal()">&#10005;</button>
+      </div>
+      <h3 style="font-size:1.25rem; font-weight:800;">Entrar a coded Owner</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted);">
+        Ingresa la contraseña para subir archivos HTML y gestionar tu conexión con GitHub.
+      </p>
+      <div class="field">
+        <label for="passcode-input">Contraseña</label>
+        <input id="passcode-input" type="password" class="control" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <p id="passcode-error" class="hidden" style="color:#fca5a5; font-size:0.82rem; font-weight:600;">
+        Contraseña incorrecta. Verifica e inténtalo nuevamente.
+      </p>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
+        Desbloquear Panel Owner
+      </button>
+    </form>
+  </div>
+
+  <!-- ==================== FULLSCREEN VIEWER OVERLAY ==================== -->
+  <div id="fullscreen-modal" class="overlay-full hidden">
+    <div class="overlay-bar">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <span class="chip chip-rose">&hearts; coded</span>
+        <strong id="fullscreen-label" style="font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Vista Previa</strong>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="fullscreen-copy-btn" type="button" class="btn btn-secondary btn-sm">Copiar enlace</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeFullscreenModal()">Cerrar</button>
+      </div>
+    </div>
+    <iframe id="fullscreen-frame" class="overlay-frame" title="Vista previa en pantalla completa" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"></iframe>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    // =========================================================
+    // STATE & STORAGE CONSTANTS
+    // =========================================================
+    const OWNER_KEY = '14072979';
+    const DB_NAME = 'coded_html_storage_db';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'projects';
+    const GH_CONFIG_KEY = 'coded_gh_settings_v1';
+
+    let db = null;
+    let ownerUnlocked = false;
+    let projectsCache = [];
+    let pendingFile = null;
+    let selectedStudioId = null;
+    let studioSourceText = '';
+    let blobUrls = [];
+    let ghConfig = readGithubConfig();
+
+    // =========================================================
+    // UTILITIES: TOASTS, CLIPBOARD, FORMATTING & BLOBS
+    // =========================================================
+    function notify(msg, variant = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const toast = document.createElement('div');
+      toast.className = `toast-item ${variant}`;
+      toast.textContent = msg;
+      stack.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3400);
+    }
+
+    function copyToClipboard(text, okMsg = 'Enlace copiado al portapapeles') {
+      if (!text) {
+        notify('No hay enlace disponible para copiar', 'error');
+        return;
+      }
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(helper);
+        if (copied) {
+          notify(okMsg, 'success');
+          return;
+        }
+      } catch (err) {
+        console.warn('Fallback copy warning:', err);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => notify(okMsg, 'success'))
+          .catch(() => notify('No se pudo copiar el enlace', 'error'));
+      } else {
+        notify('No se pudo copiar el enlace', 'error');
+      }
+    }
+
+    function formatSize(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      const num = bytes / Math.pow(1024, idx);
+      return `${num >= 10 || idx === 0 ? num.toFixed(0) : num.toFixed(2)} ${units[idx]}`;
+    }
+
+    function formatDate(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleDateString('es-ES', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function escapeText(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function createManagedBlobUrl(blob) {
+      const url = URL.createObjectURL(blob);
+      blobUrls.push(url);
+      return url;
+    }
+
+    function revokeManagedBlobUrls() {
+      while (blobUrls.length > 0) {
+        const u = blobUrls.pop();
+        try { URL.revokeObjectURL(u); } catch (_) {}
+      }
+    }
+
+    // =========================================================
+    // INDEXEDDB (UNLIMITED FILE SIZE FOR HTML BLOBS)
+    // =========================================================
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (db) {
+          resolve(db);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+              database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            db = e.target.result;
+            resolve(db);
+          };
+          req.onerror = () => reject(req.error || new Error('Error de IndexedDB'));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function saveProjectDb(record) {
+      const database = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(record);
+        req.onsuccess = () => resolve(record);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function listProjectsDb() {
+      const database = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          resolve(rows);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getProjectDb(id) {
+      const database = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function removeProjectDb(id) {
+      const database = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // =========================================================
+    // GITHUB INTEGRATION & LINK RESOLUTION
+    // =========================================================
+    function readGithubConfig() {
+      try {
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : { owner: '', repo: '', branch: 'main', folder: 'archivos', token: '' };
+      } catch (_) {
+        return { owner: '', repo: '', branch: 'main', folder: 'archivos', token: '' };
+      }
+    }
+
+    function hasGithubConfig() {
+      return Boolean(ghConfig && ghConfig.owner && ghConfig.repo && ghConfig.token);
+    }
+
+    function syncGithubInputs() {
+      document.getElementById('gh-user').value = ghConfig.owner || '';
+      document.getElementById('gh-repo').value = ghConfig.repo || '';
+      document.getElementById('gh-branch').value = ghConfig.branch || 'main';
+      document.getElementById('gh-folder').value = ghConfig.folder || 'archivos';
+      document.getElementById('gh-token').value = ghConfig.token || '';
+
+      const badge = document.getElementById('gh-badge');
+      if (hasGithubConfig()) {
+        badge.className = 'chip chip-emerald';
+        badge.textContent = `${ghConfig.owner}/${ghConfig.repo}`;
+      } else {
+        badge.className = 'chip';
+        badge.textContent = 'Desconectado';
+      }
+    }
+
+    function describeGithubHttpError(status) {
+      if (status === 404) {
+        return 'Estado 404: repositorio no encontrado o sin acceso con el token (verifica usuario, nombre exacto del repositorio y permisos del Fine-grained token).';
+      }
+      if (status === 401) {
+        return 'Estado 401: token inválido o expirado.';
+      }
+      if (status === 403) {
+        return 'Estado 403: acceso denegado o límite de peticiones de GitHub alcanzado.';
+      }
+      return `GitHub respondió con estado ${status}`;
+    }
+
+    async function saveGithubConfig(e) {
+      e.preventDefault();
+      const owner = document.getElementById('gh-user').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const folder = document.getElementById('gh-folder').value.trim().replace(/^\/+|\/+$/g, '');
+      const token = document.getElementById('gh-token').value.trim();
+
+      if (!owner || !repo || !token) {
+        notify('Completa usuario, repositorio y token de GitHub', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('gh-verify-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verificando repositorio...';
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) {
+          throw new Error(describeGithubHttpError(res.status));
+        }
+        ghConfig = { owner, repo, branch, folder, token };
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+        syncGithubInputs();
+        notify('Conexión con GitHub verificada y guardada', 'success');
+      } catch (err) {
+        console.error(err);
+        notify(`Error al conectar con GitHub: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar y Verificar Conexión';
+      }
+    }
+
+    function clearGithubConfig() {
+      ghConfig = { owner: '', repo: '', branch: 'main', folder: 'archivos', token: '' };
+      localStorage.removeItem(GH_CONFIG_KEY);
+      syncGithubInputs();
+      notify('Conexión de GitHub eliminada', 'info');
+    }
+
+    async function blobToBase64(blob) {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const step = 0x8000;
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += step) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      return btoa(bin);
+    }
+
+    function cleanFileName(name) {
+      const base = (name || 'archivo.html')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9._-]/g, '-')
+        .replace(/-+/g, '-');
+      return /\.(html|htm)$/i.test(base) ? base : `${base}.html`;
+    }
+
+    async function publishToGithub(blob, originalName, title) {
+      if (!hasGithubConfig()) return null;
+
+      // GitHub Contents API supports up to ~100 MB per file
+      if (blob.size > 95 * 1024 * 1024) {
+        notify('Archivo mayor a 95 MB: se guardó sin límite en IndexedDB.', 'info');
+        return null;
+      }
+
+      const safeFile = cleanFileName(originalName);
+      const pathPrefix = ghConfig.folder ? `${ghConfig.folder}/` : '';
+      const repoFilePath = `${pathPrefix}${safeFile}`;
+      const encodedFilePath = repoFilePath.split('/').map(encodeURIComponent).join('/');
+      const apiEndpoint = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedFilePath}`;
+
+      const contentBase64 = await blobToBase64(blob);
+
+      let existingSha = null;
+      try {
+        const lookup = await fetch(`${apiEndpoint}?ref=${encodeURIComponent(ghConfig.branch)}`, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (lookup.ok) {
+          const info = await lookup.json();
+          existingSha = info.sha || null;
+        }
+      } catch (_) {}
+
+      const payload = {
+        message: `coded: subir ${title || safeFile}`,
+        content: contentBase64,
+        branch: ghConfig.branch
+      };
+      if (existingSha) payload.sha = existingSha;
+
+      const putRes = await fetch(apiEndpoint, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${ghConfig.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || describeGithubHttpError(putRes.status));
+      }
+
+      const pagesUrl = `https://${ghConfig.owner}.github.io/${ghConfig.repo}/${repoFilePath}`;
+      const rawUrl = `https://raw.githubusercontent.com/${ghConfig.owner}/${ghConfig.repo}/${ghConfig.branch}/${repoFilePath}`;
+      const blobUrl = `https://github.com/${ghConfig.owner}/${ghConfig.repo}/blob/${ghConfig.branch}/${repoFilePath}`;
+
+      return {
+        owner: ghConfig.owner,
+        repo: ghConfig.repo,
+        branch: ghConfig.branch,
+        path: repoFilePath,
+        pagesUrl,
+        rawUrl,
+        blobUrl
+      };
+    }
+
+    function getGithubTargetUrl(project) {
+      if (!project || !project.github) return '';
+      return project.github.pagesUrl || project.github.blobUrl || project.github.rawUrl || '';
+    }
+
+    function getCodedShareLink(project) {
+      if (project && project.github && project.github.rawUrl) {
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({
+          t: project.title,
+          r: project.github.rawUrl,
+          p: project.github.pagesUrl || ''
+        }))));
+        return `${window.location.href.split('#')[0]}#github=${encoded}`;
+      }
+      return `${window.location.href.split('#')[0]}#view=${encodeURIComponent(project.id)}`;
+    }
+
+    // Primary click action from Home Visualization: opens generated GitHub link directly
+    async function openProjectGithubLink(id) {
+      const project = projectsCache.find(p => p.id === id) || await getProjectDb(id);
+      const ghUrl = getGithubTargetUrl(project);
+      if (ghUrl) {
+        const opened = window.open(ghUrl, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          window.location.assign(ghUrl);
+        }
+        return;
+      }
+      notify('Aún no tiene link de GitHub; abriendo vista previa interactiva', 'info');
+      openStudioForProject(id);
+    }
+
+    // =========================================================
+    // NAVIGATION & OWNER AUTHENTICATION
+    // =========================================================
+    function navigateTo(view, evt) {
+      if (evt) evt.preventDefault();
+
+      if (view === 'owner' && !ownerUnlocked) {
+        showPasscodeModal();
+        return;
+      }
+
+      document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('view-studio').classList.toggle('hidden', view !== 'studio');
+      document.getElementById('view-owner').classList.toggle('hidden', view !== 'owner');
+
+      document.getElementById('nav-home').classList.toggle('active', view === 'home');
+      document.getElementById('nav-studio').classList.toggle('active', view === 'studio');
+
+      if (view === 'home') {
+        renderHomeVisualization();
+      } else if (view === 'studio') {
+        renderStudio();
+      } else if (view === 'owner') {
+        syncGithubInputs();
+        renderOwnerProjects();
+      }
+    }
+
+    function openOwnerAccess() {
+      if (ownerUnlocked) {
+        navigateTo('owner');
+      } else {
+        showPasscodeModal();
+      }
+    }
+
+    function showPasscodeModal() {
+      const modal = document.getElementById('passcode-modal');
+      const input = document.getElementById('passcode-input');
+      const err = document.getElementById('passcode-error');
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closePasscodeModal() {
+      document.getElementById('passcode-modal').classList.add('hidden');
+    }
+
+    function handlePasscodeSubmit(e) {
+      e.preventDefault();
+      const val = document.getElementById('passcode-input').value.trim();
+      const err = document.getElementById('passcode-error');
+      if (val === OWNER_KEY) {
+        ownerUnlocked = true;
+        document.getElementById('owner-nav-label').textContent = 'Panel Owner';
+        closePasscodeModal();
+        notify('Acceso Owner concedido', 'success');
+        navigateTo('owner');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutOwner() {
+      ownerUnlocked = false;
+      document.getElementById('owner-nav-label').textContent = 'Owner';
+      notify('Sesión Owner cerrada', 'info');
+      navigateTo('home');
+    }
+
+    // =========================================================
+    // UPLOAD & OWNER FILE MANAGEMENT
+    // =========================================================
+    function onFileSelected(fileList) {
+      if (!fileList || !fileList.length) return;
+      const file = fileList[0];
+      pendingFile = file;
+      document.getElementById('picked-file-info').textContent = `${file.name} (${formatSize(file.size)})`;
+
+      const titleField = document.getElementById('project-title');
+      if (!titleField.value.trim()) {
+        titleField.value = file.name.replace(/\.(html|htm)$/i, '');
+      }
+    }
+
+    function bindDropzoneEvents() {
+      const zone = document.getElementById('drop-zone');
+      if (!zone) return;
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        zone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          zone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        zone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          zone.classList.remove('dragover');
+        });
+      });
+
+      zone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          onFileSelected(e.dataTransfer.files);
+        }
+      });
+    }
+
+    async function submitHtmlUpload(e) {
+      e.preventDefault();
+      if (!pendingFile) {
+        notify('Selecciona un archivo HTML antes de publicar', 'error');
+        return;
+      }
+
+      const title = document.getElementById('project-title').value.trim() || pendingFile.name;
+      const description = document.getElementById('project-desc').value.trim();
+      const btn = document.getElementById('publish-btn');
+
+      btn.disabled = true;
+      btn.textContent = hasGithubConfig() ? 'Guardando y publicando en GitHub...' : 'Guardando en IndexedDB...';
+
+      try {
+        let githubData = null;
+        if (hasGithubConfig()) {
+          try {
+            githubData = await publishToGithub(pendingFile, pendingFile.name, title);
+          } catch (ghErr) {
+            console.error(ghErr);
+            notify(`Guardado local; error al subir a GitHub: ${ghErr.message}`, 'error');
+          }
+        }
+
+        const htmlBlob = pendingFile.type === 'text/html'
+          ? pendingFile
+          : new Blob([await pendingFile.arrayBuffer()], { type: 'text/html;charset=utf-8' });
+
+        const record = {
+          id: `coded_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          title,
+          description,
+          fileName: pendingFile.name,
+          size: pendingFile.size,
+          createdAt: Date.now(),
+          blob: htmlBlob,
+          github: githubData
+        };
+
+        await saveProjectDb(record);
+
+        pendingFile = null;
+        document.getElementById('upload-html-form').reset();
+        document.getElementById('picked-file-info').textContent = 'Almacenamiento local ilimitado en IndexedDB + publicación en GitHub';
+
+        await reloadAllProjects();
+        selectedStudioId = record.id;
+
+        if (githubData) {
+          notify('¡HTML publicado y enlace de GitHub listo en Visualización!', 'success');
+        } else {
+          notify('¡HTML guardado sin límite de peso en coded!', 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        notify(`Error al subir el archivo: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publicar Archivo HTML';
+      }
+    }
+
+    async function pushProjectToGithub(id) {
+      if (!hasGithubConfig()) {
+        notify('Configura primero tu cuenta de GitHub en este panel', 'error');
+        return;
+      }
+      try {
+        const record = await getProjectDb(id);
+        if (!record) return;
+        notify('Subiendo a GitHub...', 'info');
+        const gh = await publishToGithub(record.blob, record.fileName, record.title);
+        if (gh) {
+          record.github = gh;
+          await saveProjectDb(record);
+          await reloadAllProjects();
+          notify('Enlace de GitHub generado correctamente', 'success');
+        }
+      } catch (err) {
+        notify(`No se pudo subir a GitHub: ${err.message}`, 'error');
+      }
+    }
+
+    async function deleteProjectById(id) {
+      try {
+        await removeProjectDb(id);
+        if (selectedStudioId === id) selectedStudioId = null;
+        await reloadAllProjects();
+        notify('Archivo eliminado', 'info');
+      } catch (err) {
+        notify('No se pudo eliminar el archivo', 'error');
+      }
+    }
+
+    async function downloadProjectById(id) {
+      try {
+        const record = await getProjectDb(id);
+        if (!record) return;
+        const url = URL.createObjectURL(record.blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = record.fileName || `${record.title}.html`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        notify('Error al descargar el archivo', 'error');
+      }
+    }
+
+    function renderOwnerProjects() {
+      const container = document.getElementById('owner-project-list');
+      document.getElementById('owner-count-chip').textContent = `${projectsCache.length} ${projectsCache.length === 1 ? 'archivo' : 'archivos'}`;
+
+      if (!projectsCache.length) {
+        container.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); text-align:center; padding:16px 0;">Todavía no hay archivos HTML subidos.</p>`;
+        return;
+      }
+
+      container.innerHTML = projectsCache.map(item => {
+        const ghUrl = getGithubTargetUrl(item);
+        const badgeHtml = ghUrl
+          ? `<span class="chip chip-emerald">GitHub Link activo</span>`
+          : `<span class="chip">Sin link GitHub</span>`;
+
+        return `
+          <div class="owner-item">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;">${escapeText(item.title)}</strong>
+                ${badgeHtml}
+              </div>
+              <div style="font-size:0.74rem; font-family:var(--font-mono); color:var(--text-muted); margin-top:3px;">
+                ${escapeText(item.fileName)} &bull; ${formatSize(item.size)} &bull; ${formatDate(item.createdAt)}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${ghUrl
+                ? `<a href="${escapeText(ghUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm">Link GitHub &#8599;</a>`
+                : `<button type="button" class="btn btn-secondary btn-sm" onclick="pushProjectToGithub('${item.id}')">Generar Link GitHub</button>`}
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openStudioForProject('${item.id}')">Estudio</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteProjectById('${item.id}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // HOME VISUALIZATION RENDERER (REAL HTML SNAPSHOT -> GITHUB LINK)
+    // =========================================================
+    function renderHomeVisualization() {
+      const grid = document.getElementById('viz-grid');
+      const empty = document.getElementById('viz-empty-state');
+      const countChip = document.getElementById('viz-count-chip');
+      const term = (document.getElementById('viz-search-input').value || '').toLowerCase().trim();
+
+      const items = projectsCache.filter(p =>
+        p.title.toLowerCase().includes(term) ||
+        p.fileName.toLowerCase().includes(term) ||
+        (p.description || '').toLowerCase().includes(term)
+      );
+
+      countChip.textContent = `${items.length} ${items.length === 1 ? 'archivo' : 'archivos'}`;
+
+      if (!projectsCache.length) {
+        empty.classList.remove('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="surface" style="grid-column:1/-1; padding:30px; text-align:center; color:var(--text-muted);">No hay archivos que coincidan con "${escapeText(term)}".</div>`;
+        return;
+      }
+
+      revokeManagedBlobUrls();
+
+      grid.innerHTML = items.map(item => {
+        const ghUrl = getGithubTargetUrl(item);
+        const shareUrl = getCodedShareLink(item);
+        const showLiveThumb = item.size <= 4 * 1024 * 1024;
+
+        // Scaled sandboxed iframe renders how the HTML actually looks visually
+        const previewVisual = showLiveThumb
+          ? `<iframe class="viz-thumb-frame" src="${createManagedBlobUrl(item.blob)}" title="Vista previa visual de ${escapeText(item.title)}" sandbox="allow-scripts"></iframe>`
+          : `<div class="viz-thumb-fallback">
+               <span class="chip chip-rose">HTML &bull; ${formatSize(item.size)}</span>
+               <strong style="font-size:0.88rem;">${escapeText(item.fileName)}</strong>
+               <span style="font-size:0.75rem; color:var(--text-muted);">Toca para abrir en GitHub</span>
+             </div>`;
+
+        const statusChip = ghUrl
+          ? `<span class="chip chip-emerald">GitHub Link listo &#8599;</span>`
+          : `<span class="chip">Vista previa</span>`;
+
+        const primaryBtnText = ghUrl ? 'Ir al link de GitHub &#8599;' : 'Ver vista previa';
+
+        return `
+          <article class="surface viz-card">
+            <button
+              type="button"
+              class="viz-thumb-trigger"
+              onclick="openProjectGithubLink('${item.id}')"
+              title="${ghUrl ? 'Abrir enlace generado en GitHub' : 'Abrir vista previa del archivo'}"
+            >
+              ${previewVisual}
+              <div class="viz-thumb-overlay">
+                <span class="chip chip-rose">${formatSize(item.size)}</span>
+                ${statusChip}
+              </div>
+            </button>
+
+            <div class="viz-card-body">
+              <button
+                type="button"
+                class="viz-card-title"
+                onclick="openProjectGithubLink('${item.id}')"
+                title="${ghUrl ? escapeText(ghUrl) : 'Abrir archivo'}"
+              >
+                ${escapeText(item.title)}
+              </button>
+
+              <p class="viz-card-desc">${escapeText(item.description || 'Archivo HTML listo para abrir desde su enlace de GitHub.')}</p>
+
+              <div class="viz-card-meta">
+                <span>${escapeText(item.fileName)}</span>
+                <span>${formatDate(item.createdAt)}</span>
+              </div>
+
+              <div class="viz-card-actions">
+                <button type="button" class="btn btn-primary btn-sm viz-main-go" onclick="openProjectGithubLink('${item.id}')">
+                  ${primaryBtnText}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openStudioForProject('${item.id}')" title="Inspeccionar código y vista previa">
+                  Código
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyToClipboard('${escapeText(ghUrl || shareUrl)}', '${ghUrl ? 'Link de GitHub copiado' : 'Enlace copiado'}')" title="Copiar enlace">
+                  &#128279;
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="downloadProjectById('${item.id}')" title="Descargar HTML">
+                  &#11015;
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // STUDIO (LIVE PREVIEW + SOURCE CODE INSPECTOR)
+    // =========================================================
+    function openStudioForProject(id) {
+      selectedStudioId = id;
+      navigateTo('studio');
+    }
+
+    function renderStudioSidebar() {
+      const list = document.getElementById('studio-file-list');
+      const count = document.getElementById('studio-count');
+      const filter = (document.getElementById('studio-search').value || '').toLowerCase().trim();
+
+      count.textContent = projectsCache.length;
+
+      const filtered = projectsCache.filter(p =>
+        p.title.toLowerCase().includes(filter) ||
+        p.fileName.toLowerCase().includes(filter)
+      );
+
+      if (!filtered.length) {
+        list.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:14px 0;">Sin coincidencias.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const active = item.id === selectedStudioId ? 'active' : '';
+        return `
+          <button type="button" class="studio-item ${active}" onclick="selectStudioFile('${item.id}')">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <strong style="font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeText(item.title)}</strong>
+              <span style="font-size:0.7rem; font-family:var(--font-mono); color:#ff9eb7;">${formatSize(item.size)}</span>
+            </div>
+            <span style="font-size:0.72rem; font-family:var(--font-mono); color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${escapeText(item.fileName)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function renderStudio() {
+      const empty = document.getElementById('studio-empty');
+      const workspace = document.getElementById('studio-workspace');
+
+      if (!projectsCache.length) {
+        empty.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      workspace.classList.remove('hidden');
+
+      if (!selectedStudioId || !projectsCache.some(p => p.id === selectedStudioId)) {
+        selectedStudioId = projectsCache[0].id;
+      }
+
+      renderStudioSidebar();
+      await selectStudioFile(selectedStudioId);
+    }
+
+    async function selectStudioFile(id) {
+      selectedStudioId = id;
+      renderStudioSidebar();
+
+      const record = await getProjectDb(id);
+      if (!record) return;
+
+      document.getElementById('studio-title').textContent = record.title;
+      document.getElementById('studio-desc').textContent = record.description || 'Archivo HTML alojado en coded.';
+      document.getElementById('studio-meta').textContent = `${record.fileName} • ${formatSize(record.size)} • ${formatDate(record.createdAt)}`;
+      document.getElementById('studio-code-name').textContent = record.fileName;
+
+      const badge = document.getElementById('studio-badge');
+      const ghUrl = getGithubTargetUrl(record);
+      const rawUrl = record.github && record.github.rawUrl ? record.github.rawUrl : '';
+      const openGhBtn = document.getElementById('studio-gh-open');
+      const copyGhBtn = document.getElementById('studio-copy-gh');
+      const copyRawBtn = document.getElementById('studio-copy-raw');
+
+      if (ghUrl) {
+        badge.className = 'chip chip-emerald';
+        badge.textContent = `GitHub: ${record.github.owner}/${record.github.repo}`;
+        openGhBtn.href = ghUrl;
+        openGhBtn.classList.remove('hidden');
+        copyGhBtn.classList.remove('hidden');
+        copyGhBtn.onclick = () => copyToClipboard(ghUrl, 'Link de GitHub copiado');
+      } else {
+        badge.className = 'chip chip-rose';
+        badge.textContent = 'IndexedDB Local';
+        openGhBtn.classList.add('hidden');
+        copyGhBtn.classList.add('hidden');
+      }
+
+      if (rawUrl) {
+        copyRawBtn.classList.remove('hidden');
+        copyRawBtn.onclick = () => copyToClipboard(rawUrl, 'Link Raw de GitHub copiado');
+      } else {
+        copyRawBtn.classList.add('hidden');
+      }
+
+      document.getElementById('studio-copy-share').onclick = () => copyToClipboard(getCodedShareLink(record), 'Enlace de coded copiado');
+      document.getElementById('studio-download').onclick = () => downloadProjectById(record.id);
+
+      revokeManagedBlobUrls();
+      document.getElementById('studio-iframe').src = createManagedBlobUrl(record.blob);
+
+      const codePre = document.getElementById('studio-code-pre');
+      if (record.size <= 2 * 1024 * 1024) {
+        studioSourceText = await record.blob.text();
+        codePre.textContent = studioSourceText;
+      } else {
+        studioSourceText = '';
+        codePre.textContent = `<!-- Archivo de ${formatSize(record.size)}. Usa "Copiar código" o "Descargar .html" para obtener el archivo completo. -->`;
+      }
+    }
+
+    function switchStudioTab(tab) {
+      const previewStage = document.getElementById('studio-preview-stage');
+      const codeStage = document.getElementById('studio-code-stage');
+      const vpSeg = document.getElementById('viewport-seg');
+      const btnPreview = document.getElementById('tab-preview');
+      const btnCode = document.getElementById('tab-code');
+
+      if (tab === 'code') {
+        previewStage.classList.add('hidden');
+        codeStage.classList.remove('hidden');
+        vpSeg.classList.add('hidden');
+        btnCode.classList.add('active');
+        btnPreview.classList.remove('active');
+      } else {
+        codeStage.classList.add('hidden');
+        previewStage.classList.remove('hidden');
+        vpSeg.classList.remove('hidden');
+        btnPreview.classList.add('active');
+        btnCode.classList.remove('active');
+      }
+    }
+
+    function switchStudioViewport(mode) {
+      const box = document.getElementById('studio-preview-box');
+      const desk = document.getElementById('vp-desktop');
+      const mob = document.getElementById('vp-mobile');
+      if (mode === 'mobile') {
+        box.classList.add('mobile');
+        mob.classList.add('active');
+        desk.classList.remove('active');
+      } else {
+        box.classList.remove('mobile');
+        desk.classList.add('active');
+        mob.classList.remove('active');
+      }
+    }
+
+    async function copyStudioSource() {
+      if (studioSourceText) {
+        copyToClipboard(studioSourceText, 'Código HTML copiado');
+        return;
+      }
+      if (!selectedStudioId) return;
+      const record = await getProjectDb(selectedStudioId);
+      if (record) {
+        copyToClipboard(await record.blob.text(), 'Código HTML copiado');
+      }
+    }
+
+    // =========================================================
+    // FULLSCREEN VIEWER & HASH ROUTES
+    // =========================================================
+    async function launchStudioFullscreen() {
+      if (!selectedStudioId) return;
+      const record = await getProjectDb(selectedStudioId);
+      if (!record) return;
+      openFullscreenWithBlob(record.blob, record.title, getGithubTargetUrl(record) || getCodedShareLink(record));
+    }
+
+    function openFullscreenWithBlob(blob, title, linkToCopy) {
+      const modal = document.getElementById('fullscreen-modal');
+      const frame = document.getElementById('fullscreen-frame');
+      document.getElementById('fullscreen-label').textContent = title || 'Vista Previa';
+      document.getElementById('fullscreen-copy-btn').onclick = () => copyToClipboard(linkToCopy);
+      frame.src = createManagedBlobUrl(blob);
+      modal.classList.remove('hidden');
+    }
+
+    function closeFullscreenModal() {
+      const modal = document.getElementById('fullscreen-modal');
+      const frame = document.getElementById('fullscreen-frame');
+      frame.src = 'about:blank';
+      modal.classList.add('hidden');
+      if (window.location.hash.startsWith('#view=') || window.location.hash.startsWith('#github=')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+
+    async function handleHashRoute() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#view=')) {
+        const id = decodeURIComponent(hash.slice('#view='.length));
+        const record = id ? await getProjectDb(id) : null;
+        if (record) {
+          openFullscreenWithBlob(record.blob, record.title, getGithubTargetUrl(record) || window.location.href);
+        }
+      } else if (hash.startsWith('#github=')) {
+        try {
+          const b64 = hash.slice('#github='.length);
+          const meta = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          if (meta && meta.r) {
+            const resp = await fetch(meta.r);
+            if (!resp.ok) throw new Error('No se pudo obtener el archivo desde GitHub');
+            const html = await resp.text();
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            openFullscreenWithBlob(blob, meta.t || 'Proyecto GitHub', meta.p || meta.r);
+          }
+        } catch (err) {
+          console.error(err);
+          notify('No se pudo cargar el enlace compartido de GitHub', 'error');
+        }
+      }
+    }
+
+    // =========================================================
+    // APP BOOTSTRAP
+    // =========================================================
+    async function reloadAllProjects() {
+      try {
+        projectsCache = await listProjectsDb();
+      } catch (err) {
+        console.error('Error al cargar proyectos:', err);
+        projectsCache = [];
+      }
+      renderHomeVisualization();
+      if (!document.getElementById('view-studio').classList.contains('hidden')) {
+        renderStudio();
+      }
+      if (!document.getElementById('view-owner').classList.contains('hidden')) {
+        renderOwnerProjects();
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashRoute);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      bindDropzoneEvents();
+      syncGithubInputs();
+      await reloadAllProjects();
+      await handleHashRoute();
+    });
+  </script>
+</body>
+</html>
